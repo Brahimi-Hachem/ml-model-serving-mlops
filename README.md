@@ -7,7 +7,7 @@ A fraud classifier trained with MLflow tracking, served by FastAPI in Docker, te
 **Status: v1, work in progress. Not deployed (no live URL).** Docker image: CI builds it; I have not yet run the container locally (see Limits).
 
 ## Why this repo
-TODO(CEO): write the "why" paragraph in your own words (2-4 sentences: what you wanted to prove, what you learned about reproducibility and serving).
+Most of my models used to stop at the notebook. I built this repo to show the part that comes after: a model that is tracked, versioned, served behind a validated API, tested and containerised, so anyone can rerun it and get the same result. The hardest parts were MLflow and Docker. MLflow 3 no longer accepts the plain local file store, so I moved tracking to SQLite, and its default safe model format rejected scikit-learn's histogram trees. Getting the same model to load the same way on my machine, in CI and in a container took more care than training it. In production, the first things I would add are monitoring (log inputs and compare their distribution to the training data) and automatic retraining when that drift crosses a threshold.
 
 ## Data
 Reuses the dataset of [fraud-detection-cost-threshold](../fraud-detection-cost-threshold): Credit Card Fraud Detection (ULB; Dal Pozzolo et al., 2015), OpenML 1597, 284,807 rows, 492 frauds. Licence: DbCL 1.0 per a secondary source, not confirmed on Kaggle; see `data/README.md`. Not committed; `data/download_data.py` fetches it and checks a SHA-256.
@@ -39,7 +39,11 @@ Config (env): `MODEL_URI` (default `models:/fraud-classifier@champion`; the Dock
 Tested on a clean clone: not yet.
 
 ## MLflow UI
-TODO(CEO): run `./tasks.ps1 ui`, screenshot the runs table and one run page, save to `figures/` and link them here.
+MLflow tracking (`./tasks.ps1 ui`):
+
+![MLflow runs](figures/mlflow-runs.png)
+
+![MLflow run detail: metrics and parameters](figures/mlflow-run-detail.png)
 
 ## Drift: what v1 does not do
 v1 does not detect drift. It does not even record the inputs it receives. Next step: log each request's features (sampled) and compare their distributions with the training set (e.g. PSI or a KS test per feature), then alert when a threshold is crossed. Label delay for fraud makes input drift the first signal available.

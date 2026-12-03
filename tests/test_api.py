@@ -24,6 +24,7 @@ def test_predict_returns_probability(client, sample_txn):
     assert isinstance(body["is_fraud"], bool)
 
 
+
 def test_predict_flags_obvious_fraud(client, sample_txn):
     sample_txn.update(V1=3.0, V2=3.0)
     assert client.post("/predict", json=sample_txn).json()["fraud_probability"] > 0.5
@@ -36,6 +37,10 @@ def test_missing_field_rejected(client, sample_txn):
 
 def test_negative_amount_rejected(client, sample_txn):
     sample_txn["Amount"] = -1
+    assert client.post("/predict", json=sample_txn).status_code == 422
+
+def test_amount_exceeds_upper_limit_rejected(client, sample_txn):
+    sample_txn["Amount"] = 60000  # Amount exceeds the upper limit of 50000
     assert client.post("/predict", json=sample_txn).status_code == 422
 
 

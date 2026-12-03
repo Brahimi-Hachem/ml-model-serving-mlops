@@ -21,9 +21,10 @@ DEFAULT_MODEL_URI = "models:/fraud-classifier@champion"
 
 _fields: dict[str, Any] = {f: (float, Field(allow_inf_nan=False)) for f in FEATURES}
 _fields["Time"] = (float, Field(ge=0, allow_inf_nan=False, description="Seconds since first txn"))
-_fields["Amount"] = (float, Field(ge=0, allow_inf_nan=False, description="Transaction amount"))
-# TODO(CEO): add one validation rule of your own here (e.g. an upper bound on Amount, or a
-# cross-field check) and a test for it in tests/test_api.py.
+_fields["Amount"] = (float, Field(
+    ge=0, le=50000, allow_inf_nan=False, description="Transaction amount"
+))
+
 Transaction = create_model("Transaction", __config__=ConfigDict(extra="forbid"), **_fields)
 
 
