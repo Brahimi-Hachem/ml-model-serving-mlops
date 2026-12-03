@@ -1,6 +1,6 @@
 # ml-model-serving-mlops
 
-[![CI](https://github.com/OWNER/ml-model-serving-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/ml-model-serving-mlops/actions)
+[![CI](https://github.com/Brahimi-Hachem/ml-model-serving-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/Brahimi-Hachem/ml-model-serving-mlops/actions)
 
 A fraud classifier trained with MLflow tracking, served by FastAPI in Docker, tested and built by GitHub Actions.
 
