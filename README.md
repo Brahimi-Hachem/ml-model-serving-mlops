@@ -4,7 +4,7 @@
 
 A fraud classifier trained with MLflow tracking, served by FastAPI in Docker, tested and built by GitHub Actions.
 
-**Status: v1, work in progress. Not deployed (no live URL).** Docker image: CI builds it; I have not yet run the container locally (see Limits).
+**Status: v1, work in progress. Not deployed (no live URL).** The Docker image is built in CI, and I ran it locally on 2026-12-14 (see "Container run").
 
 ## Why this repo
 Most of my models used to stop at the notebook. I built this repo to show the part that comes after: a model that is tracked, versioned, served behind a validated API, tested and containerised, so anyone can rerun it and get the same result. The hardest parts were MLflow and Docker. MLflow 3 no longer accepts the plain local file store, so I moved tracking to SQLite, and its default safe model format rejected scikit-learn's histogram trees. Getting the same model to load the same way on my machine, in CI and in a container took more care than training it. In production, the first things I would add are monitoring (log inputs and compare their distribution to the training data) and automatic retraining when that drift crosses a threshold.
@@ -38,6 +38,22 @@ Config (env): `MODEL_URI` (default `models:/fraud-classifier@champion`; the Dock
 
 Tested locally with `ruff` and `pytest`.
 
+## Container run
+Run locally on 2026-12-14 with Docker: `docker build`, then `docker run` with `artifacts/model` mounted at `/models/model`. The inputs below are made up to exercise the API; they are not rows from the dataset, and the outputs say nothing about model quality.
+
+```
+$ curl localhost:8011/health
+{"status":"ok"}
+
+# 30 fields: Time, V1..V28, Amount. Values chosen by hand, fraud-like pattern.
+$ curl -X POST localhost:8011/predict -H "Content-Type: application/json" -d @txn.json
+{"fraud_probability":1.0,"is_fraud":true,"threshold":0.5}
+
+# Time=406, Amount=25, V1..V28 all 0
+$ curl -X POST localhost:8011/predict -H "Content-Type: application/json" -d @txn_zero.json
+{"fraud_probability":0.0006648038805889609,"is_fraud":false,"threshold":0.5}
+```
+
 ## MLflow UI
 MLflow tracking (`./tasks.ps1 ui`):
 
@@ -58,7 +74,7 @@ Dockerfile           API image; model is mounted, not baked in
 ```
 
 ## Limits
-- The Docker image is built in CI but not run locally.
+- The container was run once on a local machine (see "Container run"); it is not deployed anywhere.
 - Model is serialised with cloudpickle (MLflow's default skops format rejects scikit-learn's histogram trees). Only load models you trained yourself.
 - Registry is a local SQLite store, single user, no auth. MLflow 3 no longer allows the plain `./mlruns` file store by default, so SQLite is used.
 - Registry paths are host-specific, so the container uses the exported copy in `artifacts/model`, not the registry.
