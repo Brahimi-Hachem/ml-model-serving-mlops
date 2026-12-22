@@ -14,7 +14,7 @@ Reuses the dataset of [fraud-detection-cost-threshold](https://github.com/Brahim
 
 ## What v1 does
 - `mlops_serving.train`: time-based 80/20 split, `HistGradientBoostingClassifier`; logs params, metrics (PR-AUC, ROC-AUC, precision/recall at a fixed 0.5 threshold) and the model to MLflow; registers it as `fraud-classifier` with alias `champion`; also saves a portable copy to `artifacts/model`.
-- `mlops_serving.api`: `GET /health`, `POST /predict` (30 features, Pydantic-validated: all fields required, no extras, finite numbers, `Time` and `Amount` >= 0). Loads from the MLflow registry or from a path (`MODEL_URI`).
+- `mlops_serving.api`: `GET /health`, `POST /predict` (30 features, Pydantic-validated: all fields required, no extras, finite numbers, `Time` >= 0, `Amount` from 0 to 50000). Loads from the MLflow registry or from a path (`MODEL_URI`).
 - 10 pytest tests on a tiny synthetic model (no real dataset needed in CI).
 - CI: `ruff check`, `pytest`, then `docker build`.
 
